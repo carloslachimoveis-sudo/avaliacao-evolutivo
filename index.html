@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avaliação Rápida | Método Evolutivo + Ross-Heidecke</title>
+<style>
+:root{--navy:#17324d;--blue:#315f7d;--ink:#24323d;--muted:#687784;--line:#d9e0e5;--bg:#f4f6f7;--card:#fff;--ok:#2f6b55;--warn:#8a641d;--danger:#9b3c3c}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh}.top{height:62px;background:var(--navy);color:white;display:flex;align-items:center;padding:0 16px;gap:12px;position:sticky;top:0;z-index:20}.top h1{font-size:18px;margin:0;font-weight:700}.menu{width:42px;height:42px;border:0;background:transparent;color:white;font-size:24px}.content{max-width:1120px;margin:auto;padding:18px}.view{display:none}.view.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #00000008}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;font-weight:700;color:#52616d;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid #cbd4da;border-radius:8px;background:#fff;color:var(--ink)}.field textarea{min-height:70px;resize:vertical}.section-title{margin:0 0 14px;font-size:16px;color:var(--navy)}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;background:var(--blue);color:white}.btn.secondary{background:#e9eef1;color:var(--navy)}.btn.danger{background:#f3dddd;color:var(--danger)}.btn.ok{background:var(--ok)}.actions{display:flex;gap:8px;flex-wrap:wrap}.side{position:fixed;z-index:30;top:0;left:-290px;width:280px;height:100vh;background:#fff;box-shadow:4px 0 18px #0003;padding:18px;transition:.2s}.side.open{left:0}.side h2{font-size:18px;color:var(--navy)}.navbtn{width:100%;text-align:left;border:0;background:white;padding:13px 10px;border-radius:8px;margin:2px 0;color:var(--ink)}.navbtn:hover{background:#eef3f6}.overlay{display:none;position:fixed;inset:0;background:#0005;z-index:25}.overlay.open{display:block}.ben{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;background:#fbfcfd}.benhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.benhead strong{color:var(--navy)}.coefbox{background:#eef4f7;border-radius:8px;padding:9px;font-size:13px}.result{background:#edf5f1;border:1px solid #cbded4}.big{font-size:28px;font-weight:800;color:var(--navy)}.small{font-size:12px;color:var(--muted)}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.table th{background:#f1f4f6;color:var(--navy)}.tag{display:inline-block;border-radius:99px;background:#e7edf1;padding:4px 8px;font-size:11px;font-weight:700}.photo{width:100%;height:190px;border:2px dashed #b9c5cc;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f8fafb;color:var(--muted);text-align:center}.photo img{width:100%;height:100%;object-fit:cover}.history-item{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:9px;display:flex;justify-content:space-between;gap:10px}.note{font-size:12px;color:#596872;line-height:1.5}.footer-note{font-size:11px;color:#78858e;margin-top:12px}.hidden{display:none!important}
+.guide-alert{background:#fff8e6;border:1px solid #e9d38a;border-radius:10px;padding:12px 14px;font-size:13px;color:#6b4f0e;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.guide-group{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px}
+.guide-group-head{padding:10px 14px;font-weight:800;color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+.guide-group.g1 .guide-group-head{background:#2f6b55}.guide-group.g2 .guide-group-head{background:#8a641d}.guide-group.g3 .guide-group-head{background:#b8631f}.guide-group.g4 .guide-group-head{background:#9b3c3c}
+.guide-item{padding:12px 14px;border-top:1px solid var(--line);background:#fff}
+.guide-item:first-of-type{border-top:0}
+.guide-item-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--navy);margin-bottom:6px;gap:8px}
+.guide-pct{font-weight:800;white-space:nowrap}
+.guide-item p{margin:4px 0;font-size:12.5px;color:#44515a;line-height:1.5}
+.guide-item p strong{color:#2c3a44}
+@media(max-width:700px){.grid,.grid3{grid-template-columns:1fr}.content{padding:12px}.top h1{font-size:16px}.big{font-size:24px}}
+.gold{--gold:#a9812f}
+.doc{display:none}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{background:white}
+ .top,.side,.overlay,.no-print{display:none!important}
+ .content{padding:0;max-width:none}
+ .view{display:none!important}
+ .view.print-view{display:block!important}
+ .doc{display:flex!important;flex-direction:column;width:210mm;min-height:297mm;position:relative;font-family:Inter,Segoe UI,Arial,sans-serif;color:#1c2833}
+ .doc-header{display:flex;align-items:center;gap:14px;padding:11mm 14mm 5mm 14mm;background:linear-gradient(135deg,#17324d,#2a4c6d)}
+ .doc-logo{width:22mm;height:16mm;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+ .doc-logo img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
+ .doc-logo-fallback{width:16mm;height:16mm;border-radius:50%;background:#a9812f;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px}
+ .doc-titles{flex:1}
+ .doc-title{color:#fff;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+ .doc-sub{color:#cddbe6;font-size:9.5px;margin-top:2px}
+ .doc-broker{text-align:right;color:#fff;font-size:9.5px;line-height:1.5}
+ .doc-broker strong{font-size:11px;display:block;font-weight:700}
+ .doc-accent{height:3px;background:linear-gradient(90deg,#a9812f,#d9b768 45%,#a9812f)}
+ .doc-body{flex:1;padding:8mm 14mm 4mm 14mm}
+ .doc-meta-grid{display:grid;grid-template-columns:1fr 62mm;gap:8mm;margin-bottom:5mm}
+ .doc-meta-box{border:1px solid #d9e0e5;border-radius:6px;overflow:hidden}
+ .doc-meta-title{background:#eef2f5;color:#17324d;font-size:10px;font-weight:700;padding:5px 9px;text-transform:uppercase;letter-spacing:.3px}
+ .meta-table{width:100%;border-collapse:collapse;font-size:10.5px}
+ .meta-table th{width:34mm;text-align:left;color:#52616d;font-weight:700;padding:5px 9px;vertical-align:top}
+ .meta-table td{padding:5px 9px;vertical-align:top}
+ .meta-table tr+tr th,.meta-table tr+tr td{border-top:1px solid #eef1f3}
+ .doc-photo-box{border:1px solid #d9e0e5;border-radius:6px;overflow:hidden;background:#f4f6f7;display:flex;align-items:center;justify-content:center}
+ .doc-photo-box img{width:100%;height:100%;object-fit:cover}
+ .doc-obs{font-size:10px;color:#44515a;font-style:italic;border-left:3px solid #a9812f;padding:3px 9px;margin-bottom:6mm;background:#fbfaf6}
+ .doc-section-title{color:#17324d;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin:0 0 3mm;padding-bottom:2px;border-bottom:1.5px solid #17324d}
+ .doc-table{width:100%;border-collapse:collapse;font-size:9.5px;margin-bottom:6mm}
+ .doc-table th{background:#17324d;color:#fff;padding:6px 7px;text-align:left;font-weight:700}
+ .doc-table td{padding:6px 7px;border-bottom:1px solid #e4e9ec}
+ .doc-table tr:nth-child(even) td{background:#f7f9fa}
+ .doc-summary-grid{display:grid;grid-template-columns:1fr 55mm;gap:8mm;align-items:stretch;margin-bottom:6mm}
+ .doc-summary-box{border:1px solid #d9e0e5;border-radius:6px;padding:8px 11px;font-size:10.5px}
+ .doc-summary-box .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e4e9ec}
+ .doc-summary-box .row:last-child{border-bottom:0}
+ .doc-total-box{background:#17324d;border-radius:6px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+ .doc-total-label{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#cddbe6}
+ .doc-total-value{font-size:22px;font-weight:800;margin-top:4px;color:#fff}
+ .doc-note{font-size:10px;color:#586772;line-height:1.4;border-top:1px solid #d9e0e5;padding-top:4px;margin-bottom:4mm}
+ .doc-liq{margin-bottom:4mm}
+ .doc-liq-table td:nth-child(2){font-weight:700}
+ .doc-liq-table .tier-ok{color:#2f6b55;font-weight:700}
+ .doc-liq-table .tier-warn{color:#8a641d;font-weight:700}
+ .doc-liq-table .tier-danger{color:#9b3c3c;font-weight:700}
+ .doc-liq-nota{font-size:10px;color:#44515a;line-height:1.55;background:#fbfaf6;border-left:3px solid #a9812f;padding:6px 9px;margin-top:4px}
+ .doc-sign{text-align:center;font-size:10.5px;margin-top:auto;padding-top:6mm}
+ .doc-sign-line{width:70mm;border-top:1px solid #8a95a0;margin:0 auto 5px}
+ .doc-sign strong{display:block;color:#17324d;font-size:12px}
+ .doc-footer{background:#17324d;color:#cddbe6;font-size:9px;padding:3mm 14mm;display:flex;justify-content:space-between;gap:10px;margin-top:auto}
+ .doc-footer strong{color:#fff}
+}
+.pdf-head{display:none}.pdf-grid{display:none}.pdf-photo{display:none}
+/* Ajuste final de legibilidade do PDF A4 — interface do app permanece inalterada */
+@media print{
+  .doc, .document, .pdf-document{font-size:10px!important;}
+  .doc table, .document table, .pdf-document table{font-size:9.5px!important;}
+  .doc th, .doc td, .document th, .document td, .pdf-document th, .pdf-document td{padding:3px 4px!important;}
+  .doc p, .document p, .pdf-document p{line-height:1.38!important;}
+}
+
+</style>
+
+<style id="a4-legibilidade-final">
+@media print{
+  @page{size:A4;margin:6mm}
+  body{font-size:11pt!important}
+  .doc-title{font-size:18pt!important}
+  .doc-small{font-size:11pt!important;line-height:1.28!important}
+  .doc-total-label{font-size:11pt!important}
+  .doc-total-value{font-size:25pt!important}
+  .doc-note{font-size:10.5pt!important;line-height:1.35!important;margin-bottom:4mm!important}
+  .doc-liq-table{font-size:10.5pt!important}
+  .doc-liq-nota{font-size:10.5pt!important;line-height:1.35!important;padding:5px 8px!important}
+  .doc-sign{font-size:11pt!important;padding-top:5mm!important}
+  .doc-sign strong{font-size:12pt!important}
+  .doc-footer{font-size:9.5pt!important;padding:3mm 10mm!important}
+  .pdf-table{font-size:10pt!important}
+  .pdf-table th,.pdf-table td{padding:4px 4px!important;line-height:1.18!important}
+  .pdf-small{font-size:10.5pt!important;line-height:1.25!important}
+  .pdf-title{font-size:18pt!important}
+  .pdf-total{font-size:25pt!important}
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+<header class="top no-print"><button class="menu" onclick="toggleMenu()">☰</button><h1>Avaliação Rápida — Evolutivo + Ross-Heidecke</h1></header>
+<div class="overlay no-print" id="overlay" onclick="toggleMenu(false)"></div>
+<aside class="side no-print" id="side">
+<h2>Avaliação Rápida</h2>
+<button class="navbtn" onclick="showView('avaliacao')">🏠 Nova avaliação</button>
+<button class="navbtn" onclick="showView('historico')">📋 Avaliações feitas</button>
+<button class="navbtn" onclick="showView('corretor')">👤 Cadastro do corretor</button>
+<button class="navbtn" onclick="showView('parametros')">⚙️ Tabela / parâmetros</button>
+<button class="navbtn" onclick="showView('dicas')">💡 Dicas de campo (Heidecke)</button>
+<button class="navbtn" onclick="backup()">💾 Backup dos dados</button>
+  <button class="navbtn" onclick="storageInfo()">📊 Armazenamento local</button>
+<label class="navbtn">↩️ Restaurar backup<input id="restore" type="file" accept=".json" class="hidden" onchange="restoreBackup(event)"></label>
+</aside>
+
+<main class="content">
+<section id="avaliacao" class="view active">
+<div class="card">
+<h2 class="section-title">1. Identificação</h2>
+<div class="grid">
+<div class="field"><label>Proprietário / interessado</label><input id="cliente"></div>
+<div class="field"><label>Endereço do imóvel</label><input id="endereco"></div>
+<div class="field"><label>Cidade / UF</label><input id="cidade" value="Laguna / SC"></div>
+<div class="field"><label>Data</label><input id="data" type="date"></div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="section-title">2. Foto do imóvel</h2>
+<div class="grid">
+<div>
+<div class="photo" id="photoBox">Nenhuma foto selecionada</div>
+<div class="actions no-print" style="margin-top:8px">
+<label class="btn secondary">📷 Câmera<input id="camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="loadPhoto(event)"></label>
+<label class="btn secondary">🖼️ Galeria<input type="file" accept="image/*" class="hidden" onchange="loadPhoto(event)"></label>
+<button class="btn danger" onclick="removePhoto()">Remover</button>
+</div>
+</div>
+<div class="field"><label>Observação resumida</label><textarea id="obs" placeholder="Ex.: imóvel vistoriado presencialmente; construção em estado regular..."></textarea></div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="section-title">3. Terreno e CUB</h2>
+<div class="grid3">
+<div class="field"><label>Valor do terreno (R$)</label><input id="terreno" type="text" inputmode="decimal" value="0,00" oninput="maskMoney(this);calc()"></div>
+<div class="field"><label>Área do terreno (m²)</label><input id="areaTerreno" type="number" min="0" step="0.01" placeholder="0,00" oninput="calc()"></div>
+<div class="field"><label>CUB-base adotado (R$/m²)</label><input id="cub" type="text" inputmode="decimal" value="0,00" oninput="maskMoney(this);calc()"></div>
+<div class="field"><label>Competência do CUB</label><input id="cubComp" placeholder="08/2026"></div>
+<div class="field"><label>Fator de comercialização</label><input id="fc" type="number" step="0.001" min="0" value="1.000" oninput="calc()"></div>
+</div>
+<p class="note">O CUB é informado uma vez para a avaliação. Os coeficientes das benfeitorias transformam o CUB-base em custo equivalente. O aplicativo não busca CUB automaticamente. Ajuste o fator de comercialização (ex.: 0,8 / 0,9 / 1,1) conforme a localização e o mercado local — o padrão é 1,000.</p>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="section-title" style="margin:0">4. Benfeitorias</h2><button class="btn no-print" onclick="addBen()">+ Adicionar</button></div>
+<div id="bens"></div>
+</div>
+
+<div class="card">
+<h2 class="section-title">5. Resultado</h2>
+<div id="resultado" class="result card" style="margin:0">Preencha os dados para calcular.</div>
+<div class="actions no-print" style="margin-top:12px">
+<button class="btn ok" onclick="calc();saveEvaluation()">Calcular e salvar</button>
+<button class="btn" onclick="preparePrint()">📄 Gerar PDF A4</button>
+<button class="btn secondary" onclick="newEvaluation()">Nova avaliação</button>
+</div>
+</div>
+
+<div class="card">
+<h2 class="section-title">6. Liquidez esperada — argumento para o proprietário</h2>
+<p class="note">Mostra ao proprietário o efeito de pedir acima do valor técnico: quanto mais alto o preço em relação a esta avaliação, menor a liquidez esperada. Os percentuais são ajustáveis.</p>
+<div class="grid3">
+<div class="field"><label>Faixa 2 — acima do valor técnico (%)</label><input id="liqPct1" type="number" min="0" step="1" value="10" oninput="calc()"></div>
+<div class="field"><label>Faixa 3 — acima do valor técnico (%)</label><input id="liqPct2" type="number" min="0" step="1" value="20" oninput="calc()"></div>
+</div>
+<div id="liqTable" style="margin-top:10px"></div>
+<div class="field" style="margin-top:12px"><label>Argumento de venda (aparece no PDF)</label><textarea id="liqNota" style="min-height:90px">Imóveis anunciados dentro da faixa de valor de mercado indicada nesta avaliação tendem a ter maior visibilidade e vender em prazo mais curto. Imóveis anunciados acima do valor de mercado costumam ficar meses ou até anos sem proposta concreta — e a exposição prolongada no mercado tende a passar a impressão, para compradores, de que há algum problema com o imóvel, reduzindo ainda mais o interesse mesmo se o preço for corrigido depois.</textarea></div>
+</div>
+</section>
+
+<section id="corretor" class="view">
+<div class="card">
+<h2 class="section-title">Cadastro do corretor</h2>
+<div class="grid">
+<div class="field"><label>Nome completo</label><input id="corNome"></div>
+<div class="field"><label>CRECI</label><input id="corCreci"></div>
+<div class="field"><label>CNAI (opcional)</label><input id="corCnai"></div>
+<div class="field"><label>Telefone</label><input id="corTel" type="text" inputmode="tel" placeholder="(48) 99999-0000" oninput="maskPhone(this)"></div>
+<div class="field"><label>E-mail</label><input id="corEmail"></div>
+<div class="field"><label>Empresa / nome comercial (opcional)</label><input id="corEmpresa"></div>
+<div class="field"><label>Site / Instagram (opcional)</label><input id="corSite" placeholder="www.suaimobiliaria.com.br"></div>
+</div>
+<div class="grid" style="margin-top:4px">
+<div>
+<label style="display:block;font-size:12px;font-weight:700;color:#52616d;margin-bottom:5px">Logotipo (aparece no PDF)</label>
+<div class="photo" id="logoBox" style="height:120px;background:#fff">Nenhuma logo selecionada</div>
+<div class="actions no-print" style="margin-top:8px">
+<label class="btn secondary">🖼️ Escolher logo<input id="logoInput" type="file" accept="image/*" class="hidden" onchange="loadLogo(event)"></label>
+<button class="btn danger" onclick="removeLogo()">Remover</button>
+</div>
+</div>
+<div><p class="note">A logo é usada no cabeçalho do PDF junto com nome, CRECI, telefone, e-mail e site. Prefira uma imagem com fundo transparente ou branco.</p></div>
+</div>
+<div class="actions" style="margin-top:12px"><button class="btn ok" onclick="saveCorretor()">Salvar cadastro</button></div>
+</div>
+</section>
+
+<section id="parametros" class="view">
+<div class="card">
+<h2 class="section-title">Tabela de coeficientes</h2>
+<p class="note">Os coeficientes abaixo são parâmetros operacionais do aplicativo. Onde existe faixa de equivalência divulgada em material oficial de avaliação/NBR 12721, ela é indicada como referência. Para tipos sem coeficiente normativo específico, o valor é apenas sugestão inicial e pode ser alterado.</p>
+<div id="paramTable"></div>
+</div>
+<div class="card">
+<h2 class="section-title">Estados de conservação — Heidecke</h2>
+<div id="heideckeTable"></div>
+</div>
+<div class="card">
+<h2 class="section-title">Parâmetros técnicos</h2>
+<p class="note">O fator de comercialização agora é ajustado diretamente na tela "Nova avaliação", no bloco "3. Terreno e CUB" — assim você pode alterá-lo para cada imóvel conforme a localização (ex.: 0,8 / 0,9 / 1,1). O padrão é 1,000 e não é aplicado automaticamente para "fabricar" um valor de mercado; altere somente quando sua metodologia justificar.</p>
+</div>
+</section>
+
+<section id="dicas" class="view">
+<div class="card">
+<h2 class="section-title">Guia de campo — Estados de conservação Ross-Heidecke</h2>
+<div class="guide-alert">⚠️ <div><strong>Lembrete de ouro:</strong> só desça para 2.0 ou abaixo se você encontrou <strong>defeitos físicos reais</strong> que exigem gasto para consertar. Se o imóvel só "tem cara de usado", mas está perfeitamente mantido e funcional, ele fica em 1.0 ou 1.5. Idade sozinha não deprecia — desgaste que exige reparo, sim.</div></div>
+
+<div class="guide-group g1">
+<div class="guide-group-head">🟢 Grupo 1 — Prontos para morar (sem manutenção necessária)</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>1.0 — Novo / sem reparos</span><span class="guide-pct">0,00%</span></div>
+<p><strong>O que significa:</strong> estado de "entrega das chaves" da construtora, ou imóvel que passou por retrofit total (reforma completa de tubulação, fiação e acabamentos).</p>
+<p><strong>Exemplo prático:</strong> casa recém-construída, cheiro de pintura nova, sem marcas de móveis nas paredes, películas protetoras ainda nos metais sanitários.</p>
+</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>1.5 — Entre novo e regular</span><span class="guide-pct">0,32%</span></div>
+<p><strong>O que significa:</strong> o imóvel tem anos de uso, mas o dono é zeloso. Tudo funciona e é visualmente agradável — só o desgaste estético natural do tempo.</p>
+<p><strong>Exemplo prático:</strong> a casa de 10 anos bem cuidada. Pintura em bom estado, pisos intactos, sem infiltração. Dá pra perceber que não é novo pelo design ou marcas sutis de uso, mas não há nada para consertar.</p>
+</div>
+</div>
+
+<div class="guide-group g2">
+<div class="guide-group-head">🟡 Grupo 2 — Desgaste inicial (exigem pequenos detalhes)</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>2.0 — Regular</span><span class="guide-pct">2,52%</span></div>
+<p><strong>O que significa:</strong> atende perfeitamente ao uso diário, mas já dá sinais de que precisa de manutenção corretiva pontual em acabamentos simples.</p>
+<p><strong>Exemplo prático:</strong> pintura gasta ou com poucas manchas, rodapé de madeira solto, tomada trincada, portas rangendo ou precisando de regulagem.</p>
+</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>2.5 — Entre regular e reparos simples</span><span class="guide-pct">8,09%</span></div>
+<p><strong>O que significa:</strong> situação intermediária, onde os pequenos problemas do estado "Regular" começam a se acumular pelo imóvel, afetando levemente o visual.</p>
+<p><strong>Exemplo prático:</strong> paredes com pequenos descascados perto do chão, torneira pingando na cozinha, rejuntes encardidos ou soltando no banheiro, carpete com desgaste visível na circulação.</p>
+</div>
+</div>
+
+<div class="guide-group g3">
+<div class="guide-group-head">🟠 Grupo 3 — Exigem obras (defeitos que atrapalham o uso)</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>3.0 — Reparos simples</span><span class="guide-pct">18,10%</span></div>
+<p><strong>O que significa:</strong> precisa obrigatoriamente de reforma estética superficial e correção de pequenos problemas de funcionamento para voltar a ser valorizado.</p>
+<p><strong>Exemplo prático:</strong> casa fechada há tempo: pintura estufada por umidade, fechaduras emperradas, vidros quebrados, cerâmicas trincadas ou soltas no piso.</p>
+</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>3.5 — Entre reparos simples e importantes</span><span class="guide-pct">33,20%</span></div>
+<p><strong>O que significa:</strong> os problemas saem da camada puramente estética e passam a ameaçar sistemas internos (hidráulica, elétrica básica ou telhado).</p>
+<p><strong>Exemplo prático:</strong> vazamento sob a pia que danificou o armário embutido, manchas grandes de infiltração no teto por telha quebrada, fiação antiga derrubando disjuntor.</p>
+</div>
+</div>
+
+<div class="guide-group g4">
+<div class="guide-group-head">🔴 Grupo 4 — Estados críticos e depreciação total</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>4.0 — Reparos importantes</span><span class="guide-pct">52,60%</span></div>
+<p><strong>O que significa:</strong> abandono ou deterioração severa. Compromete a habitabilidade — morar ali sem grande reforma é difícil ou perigoso.</p>
+<p><strong>Exemplo prático:</strong> infiltração generalizada com mofo severo, fiação exposta e condenada, portas/portões podres que não fecham, cupim destruindo o madeiramento do telhado.</p>
+</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>4.5 — Entre reparos importantes e sem valor</span><span class="guide-pct">75,20%</span></div>
+<p><strong>O que significa:</strong> a estrutura principal (vigas/pilares) ainda se mantém de pé, mas o resto — acabamentos, telhado, instalações — está destruído ou foi roubado.</p>
+<p><strong>Exemplo prático:</strong> imóvel vandalizado ou abandonado há décadas: sem fiação (furtada), sem janelas, telhado desabado em alguns cômodos, mato crescendo dentro dos quartos.</p>
+</div>
+<div class="guide-item">
+<div class="guide-item-title"><span>5.0 — Sem valor</span><span class="guide-pct">100,00%</span></div>
+<p><strong>O que significa:</strong> ruína total. A construção existente não agrega valor ao terreno — pelo contrário, gera custo de demolição e bota-fora.</p>
+<p><strong>Exemplo prático:</strong> paredes condenadas pela Defesa Civil, rachaduras estruturais gravíssimas (estrutura colapsando), escombros após incêndio ou desabamento.</p>
+</div>
+</div>
+
+<p class="footer-note">Estes percentuais são os mesmos usados no cálculo do app (veja em "Tabela / parâmetros"). Este guia é um apoio de campo para reduzir a subjetividade na hora de classificar — a decisão final e a responsabilidade técnica são sempre do avaliador.</p>
+</div>
+</section>
+
+<section id="historico" class="view">
+<div class="card"><h2 class="section-title">Avaliações feitas</h2><div id="history"></div><div class="actions"><button class="btn danger" onclick="clearHistory()">Apagar histórico</button></div></div>
+</section>
+
+<section id="print" class="view print-view">
+<div class="doc">
+
+<div class="doc-header">
+<div class="doc-logo" id="pLogo"></div>
+<div class="doc-titles">
+<div class="doc-title">Parecer Técnico de Avaliação Mercadológica</div>
+<div class="doc-sub">Método Evolutivo · Depreciação física pelo modelo Ross-Heidecke</div>
+</div>
+<div class="doc-broker">
+<strong id="pCorretor"></strong>
+<span id="pRegistro"></span><br>
+<span id="pContato"></span><br>
+<span id="pSite"></span>
+</div>
+</div>
+<div class="doc-accent"></div>
+
+<div class="doc-body">
+
+<div class="doc-meta-grid">
+<div class="doc-meta-box">
+<div class="doc-meta-title">Dados do imóvel e do interessado</div>
+<table class="meta-table">
+<tr><th>Imóvel</th><td id="pEndereco"></td></tr>
+<tr><th>Interessado</th><td id="pCliente"></td></tr>
+<tr><th>Cidade / UF</th><td id="pCidade"></td></tr>
+<tr><th>Data da avaliação</th><td id="pData"></td></tr>
+</table>
+</div>
+<div class="doc-photo-box" id="pPhoto"></div>
+</div>
+
+<div class="doc-obs" id="pObs"></div>
+
+<div class="doc-section-title">Composição do valor — Método Evolutivo</div>
+<table class="doc-table"><thead><tr><th>Benfeitoria</th><th>Área</th><th>Coef.</th><th>Custo novo</th><th>Idade/Vida</th><th>Estado (Heidecke)</th><th>Valor atual</th></tr></thead><tbody id="pRows"></tbody></table>
+
+<div class="doc-summary-grid">
+<div class="doc-summary-box">
+<div class="row"><span>Valor do terreno</span><strong id="pTerreno2"></strong></div>
+<div class="row"><span>Área do terreno</span><strong id="pAreaTerreno"></strong></div>
+<div class="row"><span>CUB-base adotado</span><strong id="pCub"></strong></div>
+<div class="row"><span>Competência do CUB</span><strong id="pCubComp"></strong></div>
+<div class="row"><span>Benfeitorias depreciadas</span><strong id="pBens"></strong></div>
+<div class="row"><span>Fator de comercialização</span><strong id="pFc"></strong></div>
+</div>
+<div class="doc-total-box">
+<div class="doc-total-label">Valor estimado do imóvel</div>
+<div class="doc-total-value" id="pTotal"></div>
+</div>
+</div>
+
+<div class="doc-liq">
+<div class="doc-section-title">Liquidez esperada por faixa de preço</div>
+<table class="doc-table doc-liq-table"><thead><tr><th>Faixa de preço de anúncio</th><th>Valor</th><th>Expectativa de comercialização</th></tr></thead><tbody id="pLiqRows"></tbody></table>
+<div class="doc-liq-nota" id="pLiqNota"></div>
+</div>
+
+<div class="doc-note">
+<strong>Nota técnica:</strong> Esta estimativa foi elaborada pelo método evolutivo, considerando o valor do terreno informado e o custo de reedição das benfeitorias, com equivalência de áreas por coeficientes adotados e depreciação física pelo modelo Ross-Heidecke. O resultado é uma estimativa para finalidade de atendimento e captação, não substituindo laudo de avaliação completo quando exigido.
+</div>
+
+<div class="doc-sign">
+<div class="doc-sign-line"></div>
+<strong id="pAss"></strong>
+<span id="pAssReg"></span>
+</div>
+
+</div>
+
+<div class="doc-footer">
+<span id="pFooterEmpresa"></span>
+<span id="pFooterContato"></span>
+<span id="pFooterSite"></span>
+</div>
+
+</div>
+</section>
+</main>
+</div>
+
+<script>
+const PARAMS=[
+{id:'casa',nome:'Casa residencial / área privativa',coef:1.00,min:1.00,max:1.00,fonte:'Referência: área privativa padrão = 1,00',vida:60},
+{id:'apto',nome:'Apartamento / unidade residencial',coef:1.00,min:1.00,max:1.00,fonte:'Referência: área privativa padrão = 1,00',vida:60},
+{id:'garagem',nome:'Garagem / abrigo de automóvel',coef:.50,min:.50,max:.75,fonte:'Faixa de equivalência NBR 12721 / Manual SPU',vida:60},
+{id:'varanda',nome:'Varanda coberta',coef:.75,min:.75,max:1.00,fonte:'Faixa de equivalência NBR 12721 / Manual SPU',vida:60},
+{id:'terraco',nome:'Terraço / área descoberta sobre laje',coef:.30,min:.30,max:.60,fonte:'Faixa de equivalência NBR 12721 / Manual SPU',vida:50},
+{id:'estacionamento',nome:'Estacionamento sobre terreno',coef:.10,min:.05,max:.10,fonte:'Faixa de equivalência NBR 12721 / Manual SPU',vida:30},
+{id:'areaServico',nome:'Área de serviço aberta',coef:.50,min:.50,max:.50,fonte:'Parâmetro de referência; ajuste permitido',vida:50},
+{id:'edícula',nome:'Edícula / construção auxiliar',coef:.70,min:.50,max:1.00,fonte:'Parâmetro operacional — sem coeficiente único específico na NBR 12721',vida:50},
+{id:'lazer',nome:'Área de lazer / churrasqueira',coef:.65,min:.50,max:.90,fonte:'Parâmetro operacional — ajuste conforme acabamento',vida:50},
+{id:'galpao',nome:'Galpão / construção simples',coef:.50,min:.40,max:.80,fonte:'Parâmetro operacional — depende do sistema construtivo',vida:50},
+{id:'comercial',nome:'Comercial / loja',coef:.75,min:.40,max:1.00,fonte:'Faixa pode variar conforme acabamento; referência NBR 12721',vida:60},
+{id:'piscina',nome:'Piscina',coef:.60,min:.50,max:.75,fonte:'Faixa de equivalência NBR 12721 / Manual SPU',vida:30},
+{id:'madeira',nome:'Casa de madeira',coef:.70,min:.50,max:.90,fonte:'Parâmetro operacional — não é coeficiente único normativo',vida:50},
+{id:'mista',nome:'Casa mista',coef:.80,min:.60,max:1.00,fonte:'Parâmetro operacional — ajustar conforme predominância',vida:55},
+{id:'outro',nome:'Outra benfeitoria',coef:1.00,min:.10,max:1.50,fonte:'Definido pelo avaliador',vida:50}
+];
+const HEI=[
+['1.0','Novo / sem reparos',0],['1.5','Entre novo e regular',.0032],['2.0','Regular',.0252],['2.5','Entre regular e reparos simples',.0809],
+['3.0','Reparos simples',.1810],['3.5','Entre reparos simples e importantes',.3320],['4.0','Reparos importantes',.5260],['4.5','Entre reparos importantes e sem valor',.7520],['5.0','Sem valor',1]
+];
+let bens=[],photoData='',logoData='',savedResult=null,saveLock=false;
+const DB_NAME='AvaliacaoRapidaDB', DB_VERSION=1, STORE_AV='avaliacoes', STORE_CFG='config';
+let dbPromise=null;
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains(STORE_AV)) db.createObjectStore(STORE_AV,{keyPath:'id'});
+      if(!db.objectStoreNames.contains(STORE_CFG)) db.createObjectStore(STORE_CFG,{keyPath:'key'});
+    };
+    req.onsuccess=e=>resolve(e.target.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return dbPromise;
+}
+function idbPut(store,item){return openDB().then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,'readwrite'); tx.objectStore(store).put(item);
+  tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+}));}
+function idbGet(store,key){return openDB().then(db=>new Promise((resolve,reject)=>{
+  const req=db.transaction(store,'readonly').objectStore(store).get(key);
+  req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+}));}
+function idbGetAll(store){return openDB().then(db=>new Promise((resolve,reject)=>{
+  const req=db.transaction(store,'readonly').objectStore(store).getAll();
+  req.onsuccess=()=>resolve(req.result||[]); req.onerror=()=>reject(req.error);
+}));}
+function idbClear(store){return openDB().then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,'readwrite'); tx.objectStore(store).clear();
+  tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+}));}
+async function saveConfig(key,value){await idbPut(STORE_CFG,{key,value})}
+async function getConfig(key){const x=await idbGet(STORE_CFG,key);return x?x.value:null}
+async function migrateOldData(){
+  if(localStorage.getItem('avaliacaoRapidaMigrado')) return;
+  try{
+    const old=JSON.parse(localStorage.avaliacoes||'[]');
+    const cor=JSON.parse(localStorage.corretor||'null');
+    for(const x of old) await idbPut(STORE_AV,x);
+    if(cor) await saveConfig('corretor',cor);
+    localStorage.setItem('avaliacaoRapidaMigrado','1');
+  }catch(e){console.warn('Migração:',e)}
+}
+
+
+function $(id){return document.getElementById(id)}
+function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function moneyToNumber(v){return parseFloat(String(v??'0').replace(/\./g,'').replace(',','.'))||0}
+function formatMoneyValue(v){return Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function maskMoney(el){
+ let digits=el.value.replace(/\D/g,'');
+ digits=digits.replace(/^0+(?=\d)/,'');
+ if(digits.length<3)digits=digits.padStart(3,'0');
+ let intPart=digits.slice(0,-2).replace(/^0+(?=\d)/,'')||'0';
+ let decPart=digits.slice(-2);
+ intPart=intPart.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ el.value=intPart+','+decPart
+}
+function maskPhone(el){
+ let v=el.value.replace(/\D/g,'').slice(0,11);
+ if(v.length>10)v=v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/,'($1) $2-$3');
+ else if(v.length>6)v=v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/,'($1) $2-$3');
+ else if(v.length>2)v=v.replace(/^(\d{2})(\d{0,5})/,'($1) $2');
+ else if(v.length>0)v=v.replace(/^(\d*)/,'($1');
+ el.value=v
+}
+function dateBR(v){if(!v)return '';let [y,m,d]=v.split('-');return d+'/'+m+'/'+y}
+function toggleMenu(v){let s=$('side'),o=$('overlay');let open=v===undefined?!s.classList.contains('open'):v;s.classList.toggle('open',open);o.classList.toggle('open',open)}
+function showView(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');toggleMenu(false);if(id==='historico')renderHistory();if(id==='parametros')renderParams()}
+async function saveCorretor(){
+  try{
+    await saveConfig('corretor',{nome:$('corNome').value,creci:$('corCreci').value,cnai:$('corCnai').value,tel:$('corTel').value,email:$('corEmail').value,empresa:$('corEmpresa').value,site:$('corSite').value,logo:logoData});
+    alert('Cadastro salvo.');
+  }catch(e){alert('Não foi possível salvar o cadastro.');}
+}
+async function loadCorretor(){
+  const c=await getConfig('corretor')||{};
+  for(let k of ['nome','creci','cnai','tel','email','empresa','site']){let el=$('cor'+k[0].toUpperCase()+k.slice(1));if(el)el.value=c[k]||''}
+  if($('corTel').value)maskPhone($('corTel'));logoData=c.logo||'';renderLogo();
+}
+function loadLogo(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{logoData=rd.result;renderLogo()};rd.readAsDataURL(f)}
+function renderLogo(){let b=$('logoBox');if(!b)return;b.innerHTML=logoData?`<img src="${logoData}" style="object-fit:contain;background:#fff">`:'Nenhuma logo selecionada';let p=$('pLogo');if(p)p.innerHTML=logoData?`<img src="${logoData}" style="max-width:100%;max-height:100%;object-fit:contain">`:''}
+function removeLogo(){logoData='';renderLogo()}
+function addBen(data={}){
+ let id=crypto.randomUUID();let p=PARAMS.find(x=>x.id===data.tipo)||PARAMS[0];
+ let b={id,tipo:data.tipo||p.id,area:data.area??0,coef:data.coef??p.coef,idade:data.idade??10,vida:data.vida??p.vida,hei:data.hei??0.0252,obs:data.obs||''};bens.push(b);renderBens();calc()
+}
+function renderBens(){
+ $('bens').innerHTML=bens.map((b,i)=>{let p=PARAMS.find(x=>x.id===b.tipo)||PARAMS[0];
+return `<div class="ben" data-id="${b.id}">
+<div class="benhead"><strong>Benfeitoria ${i+1}</strong><button class="btn danger no-print" onclick="delBen('${b.id}')">Remover</button></div>
+<div class="grid3" style="margin-top:10px">
+<div class="field"><label>Tipo de benfeitoria</label><select onchange="setB('${b.id}','tipo',this.value)">${PARAMS.map(x=>`<option value="${x.id}" ${x.id===b.tipo?'selected':''}>${x.nome}</option>`).join('')}</select></div>
+<div class="field"><label>Área (m²)</label><input type="number" min="0" step=".01" value="${b.area}" onchange="setB('${b.id}','area',this.value)"></div>
+<div class="field"><label>Coeficiente CUB</label><input type="number" min="0" step=".001" value="${b.coef}" onchange="setB('${b.id}','coef',this.value)"></div>
+</div>
+<div class="grid3" style="margin-top:10px">
+<div class="field"><label>Idade efetiva (anos)</label><input type="number" min="0" step=".1" value="${b.idade}" onchange="setB('${b.id}','idade',this.value)"></div>
+<div class="field"><label>Vida referencial (anos)</label><input type="number" min="1" step=".1" value="${b.vida}" onchange="setB('${b.id}','vida',this.value)"></div>
+<div class="field"><label>Estado de conservação</label><select onchange="setB('${b.id}','hei',this.value)">${HEI.map(x=>`<option value="${x[2]}" ${Math.abs(x[2]-b.hei)<.00001?'selected':''}>${x[0]} — ${x[1]} (${(x[2]*100).toFixed(2)}%)</option>`).join('')}</select></div>
+</div>
+<div class="coefbox" style="margin-top:10px${(b.coef<p.min||b.coef>p.max)?';background:#fbeee0;color:#8a5a1d':''}"><strong>Parâmetro:</strong> ${p.fonte}. Faixa ${p.min.toFixed(2)}–${p.max.toFixed(2)}. <strong>Coeficiente atual: ${Number(b.coef).toFixed(3)}</strong>${(b.coef<p.min||b.coef>p.max)?' ⚠️ fora da faixa de referência — confira o valor':''}</div>
+</div>`}).join('')
+}
+function setB(id,k,v){let b=bens.find(x=>x.id===id);if(!b)return;b[k]=['area','coef','idade','vida','hei'].includes(k)?Number(v):v;if(k==='tipo'){let p=PARAMS.find(x=>x.id===v);b.coef=p.coef;b.vida=p.vida}renderBens();calc()}
+function delBen(id){bens=bens.filter(x=>x.id!==id);renderBens();calc()}
+function depFactor(age,life,hei){
+ let x=Math.max(0,Math.min(1,Number(age)/Math.max(1,Number(life))));
+ let ross=.5*(x+x*x);
+ let k=ross+(1-ross)*Number(hei||0);
+ return Math.max(0,1-k)
+}
+function renderLiquidez(total){
+ let p1=Number($('liqPct1').value)||0,p2=Number($('liqPct2').value)||0;
+ let tiers=[
+  {label:'Preço técnico (este laudo)',tag:'Maior liquidez',cls:'ok',v:total},
+  {label:`+${p1}% acima do valor técnico`,tag:'Liquidez reduzida',cls:'warn',v:total*(1+p1/100)},
+  {label:`+${p2}% acima do valor técnico`,tag:'Risco de ficar parado',cls:'danger',v:total*(1+p2/100)}
+ ];
+ let colors={ok:['#dcefe6','var(--ok)'],warn:['#f6e9d2','var(--warn)'],danger:['#f3dddd','var(--danger)']};
+ $('liqTable').innerHTML=`<table class="table"><thead><tr><th>Faixa de preço</th><th>Valor de anúncio</th><th>Expectativa</th></tr></thead><tbody>${tiers.map(t=>`<tr><td>${t.label}</td><td><strong>${money(t.v)}</strong></td><td><span class="tag" style="background:${colors[t.cls][0]};color:${colors[t.cls][1]}">${t.tag}</span></td></tr>`).join('')}</tbody></table>`;
+ return {tiers,p1,p2}
+}
+function calc(){
+ let cub=moneyToNumber($('cub').value),terr=moneyToNumber($('terreno').value),fc=Number($('fc').value)||1,areaTerreno=Number($('areaTerreno').value)||0;
+ let rows=bens.map(b=>{let p=PARAMS.find(x=>x.id===b.tipo)||PARAMS[0],novo=Number(b.area)*cub*Number(b.coef),f=depFactor(b.idade,b.vida,b.hei),atual=novo*f;return {...b,p,novo,f,atual,depr:1-f}});
+ let soma=rows.reduce((a,b)=>a+b.atual,0),total=(terr+soma)*fc,areaTotal=rows.reduce((a,b)=>a+Number(b.area),0);
+ let liq=renderLiquidez(total);
+ savedResult={rows,soma,total,terr,cub,fc,areaTerreno,areaTotal,liqTiers:liq.tiers,liqPct1:liq.p1,liqPct2:liq.p2};
+ $('resultado').innerHTML=`<div class="grid3"><div><div class="small">Terreno</div><strong>${money(terr)}</strong>${areaTerreno>0?`<div class="small">${areaTerreno.toFixed(2)} m² • ${money(terr/areaTerreno)}/m²</div>`:''}</div><div><div class="small">Benfeitorias depreciadas</div><strong>${money(soma)}</strong></div><div><div class="small">Fator de comercialização</div><strong>${fc.toFixed(3)}</strong></div></div><hr><div class="small">VALOR ESTIMADO DO IMÓVEL</div><div class="big">${money(total)}</div><div class="small" style="margin-top:4px">Área total avaliada: ${areaTotal.toFixed(2)} m² ${areaTotal>0?'• '+money(total/areaTotal)+'/m²':''}</div><div style="margin-top:8px"><table class="table"><thead><tr><th>Benfeitoria</th><th>Área</th><th>Custo novo</th><th>Depreciação</th><th>Valor atual</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.p.nome}</td><td>${r.area.toFixed(2)} m²</td><td>${money(r.novo)}</td><td>${(r.depr*100).toFixed(2)}%</td><td><strong>${money(r.atual)}</strong></td></tr>`).join('')}</tbody></table></div>`;
+ return savedResult
+}
+async function saveEvaluation(){
+  if(saveLock)return;
+  saveLock=true; setTimeout(()=>saveLock=false,700);
+  try{
+    const r=calc();
+    const item={id:Date.now(),cliente:$('cliente').value,endereco:$('endereco').value,cidade:$('cidade').value,data:$('data').value,obs:$('obs').value,terreno:r.terr,areaTerreno:r.areaTerreno,cub:r.cub,cubComp:$('cubComp').value,fc:r.fc,total:r.total,bens:JSON.parse(JSON.stringify(bens)),photo:photoData,liqPct1:r.liqPct1,liqPct2:r.liqPct2,liqNota:$('liqNota').value};
+    await idbPut(STORE_AV,item);
+    alert('Avaliação salva no histórico.');
+  }catch(e){console.error(e);alert('Não foi possível salvar. O navegador pode estar sem espaço disponível.');}
+}
+async function renderHistory(){
+  try{
+    const h=(await idbGetAll(STORE_AV)).sort((a,b)=>Number(b.id)-Number(a.id));
+    $('history').innerHTML=h.length?h.map(x=>`<div class="history-item"><div><strong>${x.endereco||'Sem endereço'}</strong><br><span class="small">${x.cliente||''} • ${dateBR(x.data)}</span></div><div style="text-align:right"><strong>${money(x.total)}</strong><br><button class="btn secondary no-print" onclick="loadEvaluation(${x.id})">Abrir</button></div></div>`).join(''):'Nenhuma avaliação salva.';
+  }catch(e){$('history').innerHTML='<div class="note">Não foi possível acessar o histórico local.</div>'}
+}
+async function loadEvaluation(id){
+  const x=await idbGet(STORE_AV,id); if(!x)return;
+  $('cliente').value=x.cliente||'';$('endereco').value=x.endereco||'';$('cidade').value=x.cidade||'';$('data').value=x.data||'';$('obs').value=x.obs||'';
+  $('terreno').value=formatMoneyValue(x.terreno||0);$('areaTerreno').value=x.areaTerreno||'';$('cub').value=formatMoneyValue(x.cub||0);$('cubComp').value=x.cubComp||'';$('fc').value=x.fc||1;
+  bens=x.bens||[];photoData=x.photo||'';$('liqPct1').value=x.liqPct1??10;$('liqPct2').value=x.liqPct2??20;if(x.liqNota)$('liqNota').value=x.liqNota;
+  renderBens();renderPhoto();calc();showView('avaliacao');
+}
+async function clearHistory(){
+  if(confirm('Apagar todas as avaliações salvas?')){await idbClear(STORE_AV);renderHistory();}
+}
+function loadPhoto(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{photoData=rd.result;renderPhoto()};rd.readAsDataURL(f)}
+function renderPhoto(){$('photoBox').innerHTML=photoData?`<img src="${photoData}">`:'Nenhuma foto selecionada';$('pPhoto').innerHTML=photoData?`<img src="${photoData}" style="width:100%;height:100%;object-fit:cover">`:''}
+function removePhoto(){photoData='';renderPhoto()}
+async function storageInfo(){
+  try{
+    const h=await idbGetAll(STORE_AV);
+    let msg=`${h.length} avaliação(ões) armazenada(s) neste navegador.`;
+    if(navigator.storage&&navigator.storage.estimate){
+      const q=await navigator.storage.estimate();
+      msg+=`\nEspaço estimado: ${((q.usage||0)/1048576).toFixed(1)} MB de até ${((q.quota||0)/1048576).toFixed(1)} MB.`;
+    }
+    alert(msg+'\n\nFaça backups antes de limpar os dados do navegador.');
+  }catch(e){alert('Não foi possível consultar o armazenamento.')}
+}
+async function backup(){
+  try{
+    const data={formato:'AvaliacaoRapida-IndexedDB',versao:1,exportadoEm:new Date().toISOString(),corretor:await getConfig('corretor')||{},avaliacoes:await idbGetAll(STORE_AV)};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='backup_avaliacao_imobiliaria_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);alert(`${data.avaliacoes.length} avaliação(ões) exportada(s).`);
+  }catch(e){alert('Não foi possível gerar o backup.')}
+}
+function restoreBackup(e){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=async()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      if(!Array.isArray(d.avaliacoes))throw new Error('Backup inválido');
+      if(!confirm(`Importar ${d.avaliacoes.length} avaliação(ões)?`))return;
+      for(const x of d.avaliacoes)await idbPut(STORE_AV,x);
+      if(d.corretor)await saveConfig('corretor',d.corretor);
+      await loadCorretor();await renderHistory();
+      alert('Backup restaurado com sucesso.');
+    }catch(err){alert('Não foi possível restaurar o backup.')}
+    finally{e.target.value=''}
+  };
+  rd.readAsText(f);
+}
+function renderParams(){
+ $('paramTable').innerHTML=`<table class="table"><thead><tr><th>Tipo</th><th>Coef.</th><th>Faixa</th><th>Vida inicial</th><th>Fonte/observação</th></tr></thead><tbody>${PARAMS.map(p=>`<tr><td>${p.nome}</td><td>${p.coef.toFixed(3)}</td><td>${p.min.toFixed(2)}–${p.max.toFixed(2)}</td><td>${p.vida} anos</td><td>${p.fonte}</td></tr>`).join('')}</tbody></table>`;
+ $('heideckeTable').innerHTML=`<table class="table"><thead><tr><th>Nota</th><th>Estado</th><th>Depreciação</th></tr></thead><tbody>${HEI.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${(x[2]*100).toFixed(2)}%</td></tr>`).join('')}</tbody></table>`;
+}
+function preparePrint(){
+ let r=calc();let c=JSON.parse(localStorage.corretor||'{}');
+ $('pCorretor').textContent=c.empresa||c.nome||'';
+ $('pRegistro').textContent=[c.nome,[c.creci?'CRECI '+c.creci:'',c.cnai?'CNAI '+c.cnai:''].filter(Boolean).join(' • ')].filter(Boolean).join(' — ');
+ $('pContato').textContent=[c.tel,c.email].filter(Boolean).join(' • ');
+ $('pSite').textContent=c.site||'';
+ $('pEndereco').textContent=$('endereco').value||'—';$('pCliente').textContent=$('cliente').value||'—';$('pCidade').textContent=$('cidade').value||'—';$('pData').textContent=dateBR($('data').value);
+ $('pTerreno2').textContent=money(r.terr);$('pAreaTerreno').textContent=r.areaTerreno>0?r.areaTerreno.toFixed(2)+' m²':'—';$('pCub').textContent=money(r.cub);$('pCubComp').textContent=$('cubComp').value||'—';$('pBens').textContent=money(r.soma);$('pFc').textContent=r.fc.toFixed(3);$('pTotal').textContent=money(r.total);
+ $('pAss').textContent=c.nome||'';$('pAssReg').textContent=[c.creci?'CRECI '+c.creci:'',c.cnai?'CNAI '+c.cnai:''].filter(Boolean).join(' • ');
+ $('pObs').textContent=$('obs').value||'';$('pObs').style.display=$('obs').value?'block':'none';
+ $('pFooterEmpresa').innerHTML=c.empresa?`<strong>${c.empresa}</strong>`:(c.nome?`<strong>${c.nome}</strong>`:'');
+ $('pFooterContato').textContent=[c.tel,c.email].filter(Boolean).join(' • ');
+ $('pFooterSite').textContent=c.site||'';
+ renderPhoto();
+ $('pLogo').innerHTML=logoData?`<img src="${logoData}">`:`<div class="doc-logo-fallback">${(c.empresa||c.nome||'AV').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}</div>`;
+ $('pRows').innerHTML=r.rows.map(x=>`<tr><td>${x.p.nome}</td><td>${x.area.toFixed(2)} m²</td><td>${Number(x.coef).toFixed(3)}</td><td>${money(x.novo)}</td><td>${Number(x.idade).toFixed(1)} / ${Number(x.vida).toFixed(1)} anos</td><td>${HEI.find(h=>Math.abs(h[2]-x.hei)<.00001)?.[1]||''}</td><td>${money(x.atual)}</td></tr>`).join('');
+ let liqCls={ok:'tier-ok',warn:'tier-warn',danger:'tier-danger'};
+ $('pLiqRows').innerHTML=r.liqTiers.map(t=>`<tr><td>${t.label}</td><td>${money(t.v)}</td><td class="${liqCls[t.cls]}">${t.tag}</td></tr>`).join('');
+ $('pLiqNota').textContent=$('liqNota').value||'';
+ document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('print').classList.add('active');window.print();setTimeout(()=>{$('print').classList.remove('active');$('avaliacao').classList.add('active')},500)}
+function newEvaluation(){if(confirm('Limpar a avaliação atual?')){['cliente','endereco','obs'].forEach(id=>$(id).value='');$('terreno').value='0,00';$('areaTerreno').value='';$('cub').value='0,00';$('cubComp').value='';$('fc').value=1;$('liqPct1').value=10;$('liqPct2').value=20;$('liqNota').value='Imóveis anunciados dentro da faixa de valor de mercado indicada nesta avaliação tendem a ter maior visibilidade e vender em prazo mais curto. Imóveis anunciados acima do valor de mercado costumam ficar meses ou até anos sem proposta concreta — e a exposição prolongada no mercado tende a passar a impressão, para compradores, de que há algum problema com o imóvel, reduzindo ainda mais o interesse mesmo se o preço for corrigido depois.';$('data').value=new Date().toISOString().slice(0,10);bens=[];photoData='';addBen();renderPhoto();calc()}}
+(async()=>{await migrateOldData();$('data').value=new Date().toISOString().slice(0,10);await loadCorretor();addBen();renderParams();})();
+</script>
+</body>
+</html>
